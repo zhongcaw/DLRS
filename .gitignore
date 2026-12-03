@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store
+
+# downloaded datasets, cached embeddings, and experiment outputs
+data/
+runs/
+
+# fine-tuned text encoders (coldrec.finetune)
+models/

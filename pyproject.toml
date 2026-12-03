@@ -1,0 +1,22 @@
+[project]
+name = "coldrec"
+version = "0.1.0"
+description = "Cold-start sequential recommendation with a count-aware ID/text gate (CS230 final project)"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "matplotlib>=3.11.2",
+    "numpy",
+    "sentence-transformers",
+    "torch",
+    "tqdm",
+]
+
+[dependency-groups]
+dev = ["pytest"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
