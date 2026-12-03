@@ -237,6 +237,8 @@ frozen MiniLM on the Amazon datasets stay in `runs/`, and those with gte-base an
 ```bash
 uv sync                                              # Python 3.12 environment in .venv
 uv run python -m coldrec.prepare --dataset beauty    # download (~145 MB), parse, embed item text
+uv run python -m coldrec.prepare --dataset toys      # the same for Toys & Games (~185 MB)
+uv run python -m coldrec.prepare --dataset ml-1m     # the same for MovieLens-1M (~6 MB)
 uv run pytest
 ```
 
