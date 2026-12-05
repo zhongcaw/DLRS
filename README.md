@@ -43,9 +43,8 @@ mixes the two models' probabilities, alpha(n) p_ID + (1 - alpha(n)) p_fusion, wh
 the ID model can grow with the item's count n: alpha(n) = sigmoid(a log(1 + n) + b). The ID model
 gives no probability to an item it has never seen, so a new item is scored by fusion alone. The
 pair (a, b) is chosen on validation, and one weight for every item (a = 0) is kept unless the count
-does better by more than one standard error. On Beauty it kept one weight, 0.27 on the ID model; on
-Toys & Games the weight on the ID model grows from 0 for a new item to 0.20 for one seen 100 times
-and 0.55 for one seen 500 times.
+does better by more than one standard error. All three datasets keep one weight: 0.05 on the ID
+model on Beauty and Toys & Games, 0.27 on MovieLens-1M.
 
 Replay keeps what a prediction is given older than the interaction it predicts: for a target in a
 window, an item's count, whether it has a usable ID, and whether it is new all come from before the
@@ -68,10 +67,12 @@ predicts the test period, which then starts right after its training data. Its s
 first, on selection runs that train on the training period alone and are scored on the validation
 period right after it; `coldrec.choose` reads them and prefers the plainer setting when validation
 cannot tell two apart. For the fusion model it chose, on both Amazon datasets and with every
-encoder, a text query in which an older item counts half as much as the one after it; on Beauty
-also the closest recent item, on Toys & Games a replay lag of 70 days. On MovieLens-1M it chose a
-query that forgets more slowly (0.85), dropout 0.2 and size 128. With early stopping the shrink
-factor is 0.5 on the Amazon datasets and 2 on MovieLens-1M. On MovieLens-1M, where an early-stopping run takes seven hours,
+encoder, a text query in which an older item counts half as much as the one after it. With the
+fine-tuned encoder it also chose the closest recent item on both, size 128 on Beauty and dropout 0.2
+on Toys & Games (with frozen MiniLM: the closest recent item on Beauty, a replay lag of 70 days on
+Toys & Games). On MovieLens-1M it chose a query that forgets more slowly (0.85), dropout 0.2 and
+size 128. With early stopping the shrink factor is 0.25 on Beauty, 0.5 on Toys & Games and 2 on
+MovieLens-1M (0.5 on both Amazon datasets with frozen MiniLM). On MovieLens-1M, where an early-stopping run takes seven hours,
 the model is ablated on the first seed only; its number of epochs is chosen on all three (on the first
 alone it was 87; those runs are in `runs/aside/ml-1m-earlystop-one-seed/`). On the test period, 18% of
 Beauty's targets and 13% of Toys & Games' are items first seen after the training data.
@@ -222,7 +223,11 @@ left months out of date, the order matters a lot (the runs of that protocol are 
 `runs/explore/recipe-oct13/` and `frozen-oct18/`).
 
 The form in the proposal, a learned gate mixing the ID and text embeddings with random ID dropout,
-is still available (`--tower gate`); it did not recommend new items at all. Its runs are in
+is still available (`--tower gate`); it did not recommend new items at all. Rerun under the current
+protocol on Beauty (the chosen fusion settings with this item vector and no text similarity, three
+seeds, `runs/encoders/minilm-ft/beauty-chrono-proposal-gate-s*`): 0.0163 on test, 0 on new items,
+with a gate that puts 0.55 of the weight on the ID for new items and 0.68 above 100 interactions;
+fusion's own item vector without the text similarity does no better (0.0157, also 0 on new items). Its runs are in
 `runs/explore/`, with those of an intermediate version that looked ahead during training
 (`lookahead/`), of a recipe that trained in a random order with early stopping (`random-order/`),
 of the comparisons that led to the time order (`order/`, `reg/`), of the first time-order recipe,
